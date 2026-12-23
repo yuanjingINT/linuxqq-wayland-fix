@@ -254,19 +254,34 @@ function installElectronHook() {
         const cached = require.cache['electron'];
         if (cached && cached.exports && !cached.__qqllPatched) {
             const realExports = cached.exports;
-            const proxied = new Proxy(realExports, {
+            let exportsProxy = null;
+            let browserWindowProxy = null;
+            const getExportsProxy = () => {
+                if (!exportsProxy) {
+                    exportsProxy = new Proxy(realExports, {
+                        get(target, prop, receiver) {
+                            if (prop === 'BrowserWindow') {
+                                if (!browserWindowProxy) {
+                                    try { browserWindowProxy = proxyWindow(target.BrowserWindow); } catch { /* ignore */ }
+                                }
+                                return browserWindowProxy || target.BrowserWindow;
+                            }
+                            return Reflect.get(target, prop, receiver);
+                        },
+                    });
+                }
+                return exportsProxy;
+            };
+            // Electron 的模块对象 exports 是只读 getter，不能直接改 .exports；
+            // 和 LiteLoader 一样把 require.cache["electron"] 整个换成 Proxy，require('electron')
+            // 后续取 .exports 时再返回包了 BrowserWindow 的代理。
+            require.cache['electron'] = new Proxy(cached, {
                 get(target, prop, receiver) {
-                    if (prop === 'BrowserWindow') {
-                        if (!target.__qqllBrowserWindowProxy) {
-                            try { target.__qqllBrowserWindowProxy = proxyWindow(target.BrowserWindow); } catch { /* ignore */ }
-                        }
-                        return target.__qqllBrowserWindowProxy || target.BrowserWindow;
-                    }
+                    if (prop === 'exports') return getExportsProxy();
                     return Reflect.get(target, prop, receiver);
                 },
             });
-            cached.exports = proxied;
-            cached.__qqllPatched = true;
+            log('electron hook 已安装（BrowserWindow 代理）');
         } else {
             debugLog('require.cache["electron"] 不存在，退回 app 事件监听');
         }

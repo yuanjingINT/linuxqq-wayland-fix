@@ -36,6 +36,11 @@ const fakeProtocol = {
     isProtocolRegistered: () => false,
     handle() {},
 };
+function FakeBrowserWindow() {
+    this.id = 99;
+    this.webContents = { send() {}, session: { protocol: fakeProtocol } };
+}
+FakeBrowserWindow.getAllWindows = () => [];
 const fakeElectron = {
     app: fakeApp,
     protocol: fakeProtocol,
@@ -43,8 +48,12 @@ const fakeElectron = {
     shell: { openExternal() {}, openPath() {} },
     net: { fetch: async () => new Response('') },
     session: { defaultSession: { protocol: fakeProtocol } },
-    BrowserWindow: Object.assign(function BrowserWindow() {}, { getAllWindows: () => [] }),
+    BrowserWindow: FakeBrowserWindow,
 };
+// 模拟 Electron 的真实情况：module.exports 是只有 getter 的属性
+const fakeElectronModule = {};
+Object.defineProperty(fakeElectronModule, 'exports', { get: () => fakeElectron });
+require.cache['electron'] = fakeElectronModule;
 
 const origLoad = Module._load;
 Module._load = function (request, parent, isMain) {
@@ -69,6 +78,13 @@ test('litelloader：加载 main、插件表、preload 快照与窗口钩子', ()
     litelloader.install({ store: fakeStore, log: () => {}, debugLog: () => {}, dataDir: path.join(root, 'data') });
     litelloader.onReady();
     const ll = litelloader.LiteLoader;
+    // electron module cache 应被替换成 Proxy，且 BrowserWindow 被包了一层
+    assert.notEqual(require.cache['electron'], fakeElectronModule, '应替换 electron 模块缓存而不是改只读 exports');
+    const proxiedExports = require.cache['electron'].exports;
+    assert.notEqual(proxiedExports.BrowserWindow, fakeElectron.BrowserWindow, 'BrowserWindow 应被代理');
+    const constructed = new proxiedExports.BrowserWindow();
+    assert.ok(constructed.webContents, '代理后的 BrowserWindow 应能正常构造');
+    assert.ok(globalThis.__llHooks.includes('created:99'), '构造窗口时应触发 onBrowserWindowCreated');
     assert.ok(globalThis.LiteLoader === ll);
     assert.ok(ll.plugins.demo, '应暴露 LiteLoader.plugins.demo');
     assert.equal(ll.plugins.demo.manifest.slug, 'demo');

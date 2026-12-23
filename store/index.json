@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-23T11:47:44.267Z",
+  "updatedAt": "2026-12-23T12:14:35.555Z",
   "packages": [
     {
       "id": "demo-badge",
@@ -10,6 +10,8 @@
       "author": "yuanjingINT",
       "description": "演示插件：在窗口右下角显示一个小角标，用来确认主进程/渲染层入口与卸载清理都正常。",
       "homepage": "",
+      "source": "",
+      "license": "",
       "category": "示例",
       "tags": [
         "示例",
@@ -25,6 +27,56 @@
       "size": 993
     },
     {
+      "id": "demo-mode",
+      "type": "plugin",
+      "name": "演示模式",
+      "version": "2.2.3",
+      "author": "qianxuu",
+      "description": "对 QQ 界面上的敏感元素做模糊处理，方便演示和截图；点击侧边栏眼睛按钮切换。移植自 LiteLoaderQQNT 插件。",
+      "homepage": "https://github.com/qianxuu/LiteLoaderQQNT-Plugin-Demo-Mode",
+      "source": "https://github.com/qianxuu/LiteLoaderQQNT-Plugin-Demo-Mode",
+      "license": "MIT",
+      "category": "工具",
+      "tags": [
+        "演示模式",
+        "截图",
+        "模糊",
+        "第三方"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:renderer"
+      ],
+      "download": "packages/demo-mode-2.2.3.tar.gz",
+      "sha256": "5e2664918288e75a35cb729a162a8ee5b7e1bada24722473765701bcd1c171af",
+      "size": 2576
+    },
+    {
+      "id": "kill-update",
+      "type": "plugin",
+      "name": "彻底禁用更新",
+      "version": "0.1.6",
+      "author": "XiaoHe321",
+      "description": "拦截 QQ 的更新提示与更新包配置，并提供把更新弹窗关掉的渲染层后备。移植自 LiteLoaderQQNT 插件。",
+      "homepage": "https://github.com/xh321/LiteLoaderQQNT-Kill-Update",
+      "source": "https://github.com/xh321/LiteLoaderQQNT-Kill-Update",
+      "license": "MIT",
+      "category": "工具",
+      "tags": [
+        "更新",
+        "弹窗",
+        "第三方"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:renderer"
+      ],
+      "download": "packages/kill-update-0.1.6.tar.gz",
+      "sha256": "e8944fb9353e22f7a096a12482c3f89dba82968a7da7e11249228bee9e1845ce",
+      "size": 2343
+    },
+    {
       "id": "mint-scroll",
       "type": "theme",
       "name": "薄荷滚动条",
@@ -32,6 +84,8 @@
       "author": "yuanjingINT",
       "description": "把滚动条换成薄荷绿色细条，不改变 QQ 其它布局，深浅色下都清楚。",
       "homepage": "",
+      "source": "",
+      "license": "",
       "category": "极简",
       "tags": [
         "滚动条",
@@ -45,6 +99,54 @@
       "download": "packages/mint-scroll-1.0.0.tar.gz",
       "sha256": "52b0461638245bc2006c644d26aeef5eec0cc87de987aa10a690cdcd9cdd6a13",
       "size": 539
+    },
+    {
+      "id": "mspring-theme",
+      "type": "theme",
+      "name": "MSpring Theme",
+      "version": "2.1.3",
+      "author": "MUKAPP",
+      "description": "优雅 · 粉粉 · 细致的 QQNT 主题（静态样式移植版；原项目的设置面板与 JS 功能未包含）。",
+      "homepage": "https://github.com/MUKAPP/mspring-theme",
+      "source": "https://github.com/MUKAPP/mspring-theme",
+      "license": "MIT",
+      "category": "粉色",
+      "tags": [
+        "MSpring",
+        "粉色",
+        "第三方"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "theme:css"
+      ],
+      "download": "packages/mspring-theme-2.1.3.tar.gz",
+      "sha256": "5b8d2204b48cfa0f0bfd9110e95929929b42b1e1bee51543055dcaa59aecb8f3",
+      "size": 5173
+    },
+    {
+      "id": "telegram-theme",
+      "type": "theme",
+      "name": "Telegram Theme",
+      "version": "4.5.3",
+      "author": "festoney8",
+      "description": "高仿 Telegram 风格的 QQNT 主题（静态样式移植版；原项目的设置面板与自定义功能未包含）。",
+      "homepage": "https://github.com/festoney8/LiteLoaderQQNT-Telegram-Theme",
+      "source": "https://github.com/festoney8/LiteLoaderQQNT-Telegram-Theme",
+      "license": "MIT",
+      "category": "Telegram",
+      "tags": [
+        "Telegram",
+        "清新",
+        "第三方"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "theme:css"
+      ],
+      "download": "packages/telegram-theme-4.5.3.tar.gz",
+      "sha256": "4fe223b4bfc5bb120003774b9fc01c3f61b91dc22399f085ea228e70627999cd",
+      "size": 15937
     }
   ]
 }

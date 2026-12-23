@@ -182,7 +182,7 @@ function validateIndexEntry(raw) {
     const hostRange = raw.hostRange === undefined ? '*' : raw.hostRange;
     const permissions = normalizePermissions(raw.permissions, raw.type === 'theme' ? ['theme:css'] : []);
     if (permissions === null) errors.push('permissions 含未知权限');
-    for (const k of ['author', 'description', 'homepage', 'preview', 'category']) {
+    for (const k of ['author', 'description', 'homepage', 'preview', 'category', 'source', 'license']) {
         if (raw[k] !== undefined && (typeof raw[k] !== 'string' || raw[k].length > 500)) errors.push(`${k} 不合法`);
     }
     if (raw.tags !== undefined && (!Array.isArray(raw.tags) || raw.tags.some(t => typeof t !== 'string' || t.length > 40)))
@@ -195,6 +195,7 @@ function validateIndexEntry(raw) {
             id: raw.id, type: raw.type, name: raw.name, version: raw.version,
             author: raw.author || '', description: raw.description || '',
             homepage: raw.homepage || '', preview: raw.preview || '', category: raw.category || '',
+            source: raw.source || '', license: raw.license || '',
             tags: raw.tags || [], download: raw.download, sha256: raw.sha256.toLowerCase(),
             size: raw.size, hostRange, permissions: permissions || [],
         },
@@ -356,6 +357,8 @@ function compileThemeCss(themeDir, manifest) {
     css = css.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (whole, _quote, target) => {
         const t = String(target).trim();
         if (/^data:/i.test(t)) return whole;
+        // QQ 自己的本地资源占位符（Telegram 主题默认用它当壁纸占位）；不是外链，原样保留。
+        if (t === 'local:///') return whole;
         if (/^[a-z][a-z0-9+.-]*:/i.test(t)) throw new Error('主题 CSS 不允许外链资源: ' + t.slice(0, 80));
         const clean = t.replace(/^\.\//, '');
         const rel = safeRelativePath(cssDir === '.' ? clean : cssDir + '/' + clean);
@@ -444,6 +447,7 @@ class PackageStore {
         this.cacheDir = path.join(this.dataDir, 'cache');
         this.statePath = path.join(this.dataDir, 'state.json');
         this.indexCachePath = path.join(this.cacheDir, 'index.json');
+        this.indexSourcePath = path.join(this.cacheDir, 'index.source');
         this._lock = Promise.resolve();
     }
 
@@ -502,12 +506,18 @@ class PackageStore {
         return out;
     }
 
-    resolveDownload(url) {
+    // 相对 download 必须相对“实际使用的索引来源”解析：远程 URL、本地索引文件、随包索引各是各的 base。
+    // 以前回退到随包索引时还拿 this.indexUrl（远程 main 分支）当 base，装包直接 404。
+    resolveDownload(url, baseOverride) {
         const u = String(url || '');
         if (/^https?:\/\//i.test(u)) return u;
         if (/^file:\/\//i.test(u)) return u;
-        const base = this.indexUrl || '';
+        const base = baseOverride !== undefined ? String(baseOverride || '') : (this.indexUrl || '');
         if (/^https?:\/\//i.test(base)) return new URL(u, base).href;
+        if (/^file:\/\//i.test(base)) {
+            const file = require('node:url').fileURLToPath(base);
+            return path.resolve(path.dirname(file), u);
+        }
         if (base) return path.resolve(path.dirname(base), u);
         return path.resolve(u);
     }
@@ -530,14 +540,18 @@ class PackageStore {
         } catch { return null; }
     }
 
-    // 先拿缓存；缓存没有就退回随包索引。不联网。
+    // 先拿缓存；缓存没有就退回随包索引。不联网。base 是解析相对 download 的基准。
     currentIndex() {
         const cached = readJson(this.indexCachePath);
         const c = cached && validateIndex(cached);
-        if (c && c.ok) return { index: c.index, source: 'cache' };
+        if (c && c.ok) {
+            let cachedSource = '';
+            try { cachedSource = fs.readFileSync(this.indexSourcePath, 'utf8').trim(); } catch { /* 旧缓存没有 source，下次刷新会补 */ }
+            return { index: c.index, source: 'cache', base: cachedSource || this.indexUrl || '' };
+        }
         const bundled = this.bundledIndex();
-        if (bundled) return { index: bundled, source: 'bundled' };
-        return { index: { schema: SCHEMA, updatedAt: '', packages: [] }, source: 'empty' };
+        if (bundled) return { index: bundled, source: 'bundled', base: this.bundledIndexPath };
+        return { index: { schema: SCHEMA, updatedAt: '', packages: [] }, source: 'empty', base: this.indexUrl || '' };
     }
 
     async refreshIndex() {
@@ -546,6 +560,7 @@ class PackageStore {
             const bundled = this.bundledIndex();
             if (!bundled) throw new Error('没有配置索引地址');
             atomicWriteJson(this.indexCachePath, bundled);
+            atomicWrite(this.indexSourcePath, this.bundledIndexPath || '');
             return { index: bundled, source: 'bundled' };
         }
         let buf;
@@ -561,6 +576,7 @@ class PackageStore {
         const checked = validateIndex(parsed);
         if (!checked.ok) throw new Error('索引不合法: ' + checked.errors.join('; '));
         atomicWriteJson(this.indexCachePath, checked.index);
+        atomicWrite(this.indexSourcePath, url);
         return { index: checked.index, source: url };
     }
 
@@ -570,14 +586,14 @@ class PackageStore {
     }
 
     findEntry(id, type) {
-        const { index } = this.currentIndex();
+        const { index, base } = this.currentIndex();
         const entry = index.packages.find(p => p.id === id && (!type || p.type === type));
         if (!entry) throw new Error('索引里没有这个包: ' + id);
-        return entry;
+        return { entry, base };
     }
 
-    async downloadPackage(entry) {
-        const src = this.resolveDownload(entry.download);
+    async downloadPackage(entry, base) {
+        const src = this.resolveDownload(entry.download, base);
         let buf;
         if (/^https?:\/\//i.test(src)) {
             const res = await fetchWithTimeout(this.fetchImpl, src, { cache: 'no-store' }, 30000);
@@ -597,10 +613,10 @@ class PackageStore {
 
     async install(id, opts = {}) {
         return this.exclusive(async () => {
-            const entry = this.findEntry(id, opts.type);
+            const { entry, base: indexBase } = this.findEntry(id, opts.type);
             if (!satisfies(this.hostVersion, entry.hostRange))
                 throw new Error(`不兼容当前宿主版本 ${this.hostVersion}（要求 ${entry.hostRange}）`);
-            const buf = await this.downloadPackage(entry);
+            const buf = await this.downloadPackage(entry, indexBase);
             const type = entry.type;
             const base = type === 'theme' ? this.themesDir : this.pluginsDir;
             ensureDir(base);

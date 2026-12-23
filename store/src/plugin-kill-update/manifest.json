@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "kill-update",
+  "type": "plugin",
+  "name": "彻底禁用更新",
+  "version": "0.1.6",
+  "author": "XiaoHe321",
+  "description": "拦截 QQ 的更新提示与更新包配置，并提供把更新弹窗关掉的渲染层后备。移植自 LiteLoaderQQNT 插件。",
+  "homepage": "https://github.com/xh321/LiteLoaderQQNT-Kill-Update",
+  "source": "https://github.com/xh321/LiteLoaderQQNT-Kill-Update",
+  "license": "MIT",
+  "hostRange": ">=0.2.0 <1.0.0",
+  "permissions": ["plugin:main", "plugin:renderer"],
+  "category": "工具",
+  "tags": ["更新", "弹窗", "第三方"],
+  "main": "main.js",
+  "renderer": "renderer.js"
+}

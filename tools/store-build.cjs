@@ -41,6 +41,10 @@ function main() {
         const checked = core.validateManifest(manifest);
         if (!checked.ok) throw new Error(`${name}: manifest 不合法: ${checked.errors.join('; ')}`);
         const m = checked.manifest;
+        if (m.type === 'theme') {
+            // 提前编译一遍 CSS，外链/坏资源在打包时就失败，别等用户点了安装才报错。
+            core.compileThemeCss(dir, m);
+        }
         const files = {};
         for (const f of walk(dir, dir, [])) files[f.rel] = fs.readFileSync(f.full);
         const buf = core.createTarGz(files);
@@ -55,6 +59,8 @@ function main() {
             author: m.author || '',
             description: m.description || '',
             homepage: m.homepage || '',
+            source: m.source || '',
+            license: m.license || '',
             category: m.category || '',
             tags: m.tags || [],
             hostRange: m.hostRange,

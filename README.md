@@ -115,7 +115,7 @@
 
 - 主题商城 / 插件商城
 
-  QQ 设置页里多了一个「商城」入口，从仓库里的 `store/index.json` 拉取索引，支持搜索、安装、更新、应用/启停、卸载主题和插件；安装前校验 sha256 与宿主版本，失败自动回滚，插件加载异常自动禁用。默认使用受信任 JS 包模型（不是沙箱），详见 [docs/商城.md](docs/商城.md)。可以用 `QQ_STORE_DISABLE=1` 关闭，`QQ_STORE_INDEX_URL` 换索引源。
+  QQ 设置页里多了一个「商城」入口，从 `store/index.json` 拉取索引，支持搜索、安装、更新、应用/启停、卸载主题和插件；安装前校验 sha256 与宿主版本，失败自动回滚，插件加载异常自动禁用。当前内置 3 个主题（薄荷滚动条、MSpring Theme、Telegram Theme）和 3 个插件（示例角标、演示模式、彻底禁用更新），来源与许可见 [store/SOURCES.md](store/SOURCES.md)。默认使用受信任 JS 包模型（不是沙箱），详见 [docs/商城.md](docs/商城.md)。可以用 `QQ_STORE_DISABLE=1` 关闭，`QQ_STORE_INDEX_URL` 换索引源。
 
 >除此之外还有更多异常。详细的逆向分析和原理见由 Deepseek V4.1 Flash 和 Opus 5.5 排查生成的：[docs/原理详解.md](docs/原理详解.md)。
 

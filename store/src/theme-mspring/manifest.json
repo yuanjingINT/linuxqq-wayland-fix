@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "mspring-theme",
+  "type": "theme",
+  "name": "MSpring Theme",
+  "version": "2.1.3",
+  "author": "MUKAPP",
+  "description": "优雅 · 粉粉 · 细致的 QQNT 主题（静态样式移植版；原项目的设置面板与 JS 功能未包含）。",
+  "homepage": "https://github.com/MUKAPP/mspring-theme",
+  "source": "https://github.com/MUKAPP/mspring-theme",
+  "license": "MIT",
+  "hostRange": ">=0.2.0 <1.0.0",
+  "permissions": ["theme:css"],
+  "category": "粉色",
+  "tags": ["MSpring", "粉色", "第三方"],
+  "css": "style.css"
+}

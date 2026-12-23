@@ -268,7 +268,7 @@
         name.appendChild(document.createTextNode(pkg.name || pkg.id));
         name.appendChild(el('span', 'qqs-ver', 'v' + (pkg.installedVersion || pkg.version || '?')));
         card.appendChild(name);
-        if (pkg.author) card.appendChild(el('div', 'qqs-meta', '作者：' + pkg.author + (pkg.category ? ' · ' + pkg.category : '')));
+        if (pkg.author) card.appendChild(el('div', 'qqs-meta', '作者：' + pkg.author + (pkg.category ? ' · ' + pkg.category : '') + (pkg.license ? ' · ' + pkg.license : '')));
         if (pkg.description) card.appendChild(el('div', 'qqs-desc', pkg.description));
         const tags = el('div', 'qqs-tags');
         const state = (snapshot && snapshot.plugins && snapshot.plugins[pkg.id]) || {};

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "telegram-theme",
+  "type": "theme",
+  "name": "Telegram Theme",
+  "version": "4.5.3",
+  "author": "festoney8",
+  "description": "高仿 Telegram 风格的 QQNT 主题（静态样式移植版；原项目的设置面板与自定义功能未包含）。",
+  "homepage": "https://github.com/festoney8/LiteLoaderQQNT-Telegram-Theme",
+  "source": "https://github.com/festoney8/LiteLoaderQQNT-Telegram-Theme",
+  "license": "MIT",
+  "hostRange": ">=0.2.0 <1.0.0",
+  "permissions": ["theme:css"],
+  "category": "Telegram",
+  "tags": ["Telegram", "清新", "第三方"],
+  "css": "style.css"
+}

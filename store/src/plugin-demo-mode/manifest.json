@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "demo-mode",
+  "type": "plugin",
+  "name": "演示模式",
+  "version": "2.2.3",
+  "author": "qianxuu",
+  "description": "对 QQ 界面上的敏感元素做模糊处理，方便演示和截图；点击侧边栏眼睛按钮切换。移植自 LiteLoaderQQNT 插件。",
+  "homepage": "https://github.com/qianxuu/LiteLoaderQQNT-Plugin-Demo-Mode",
+  "source": "https://github.com/qianxuu/LiteLoaderQQNT-Plugin-Demo-Mode",
+  "license": "MIT",
+  "hostRange": ">=0.2.0 <1.0.0",
+  "permissions": ["plugin:renderer"],
+  "category": "工具",
+  "tags": ["演示模式", "截图", "模糊", "第三方"],
+  "renderer": "renderer.js"
+}

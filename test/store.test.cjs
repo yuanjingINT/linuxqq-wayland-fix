@@ -152,6 +152,9 @@ test('主题 CSS：本地图片转 data URL，拒绝外链与 @import', () => {
     assert.throws(() => core.compileThemeCss(dir, manifest), /外链/);
     fs.writeFileSync(path.join(dir, 'style.css'), 'body{background:url(../secret.png)}');
     assert.throws(() => core.compileThemeCss(dir, manifest), /路径不合法/);
+    // QQ 自己的本地资源占位符原样保留（Telegram 主题用到）
+    fs.writeFileSync(path.join(dir, 'style.css'), 'body{background:url("local:///")}');
+    assert.match(core.compileThemeCss(dir, manifest), /local:\/\/\//);
 });
 
 test('PackageStore：安装、应用、更新、卸载主题全链路', async () => {
@@ -289,4 +292,30 @@ test('索引不可达/损坏时退回随包索引，不影响运行', async () =
     assert.equal(snap.indexSource, 'bundled');
     assert.equal(snap.packages.length, 1);
     assert.equal(snap.packages[0].id, 'offline-theme');
+});
+
+test('远程索引 404 回退到随包索引后，相对 download 仍按随包索引解析（回归）', async () => {
+    // 复现线上 404：indexUrl 指向不存在的远程 main 分支，实际用的是随包索引；
+    // download 是相对路径，必须相对 bundledIndexPath 解析，而不是 indexUrl。
+    const root = tmpDir();
+    const bundledDir = path.join(root, 'bundled');
+    fs.mkdirSync(bundledDir, { recursive: true });
+    const pkg = writePackage(bundledDir, 'local-theme', '1.0.0', themeFiles('local-theme', '1.0.0'));
+    const bundledIndex = writeIndex(bundledDir, [entryFor('local-theme', 'theme', '1.0.0', pkg)]);
+    let fetchCalls = 0;
+    const store = new core.PackageStore({
+        dataDir: path.join(root, 'data'), hostVersion: '0.2.43',
+        indexUrl: 'https://example.invalid/qqnt/main/store/index.json',
+        bundledIndexPath: bundledIndex,
+        fetchImpl: async () => { fetchCalls++; return { ok: false, status: 404 }; },
+    });
+    // 模拟离线状态下，refresh 失败但 currentIndex 退回 bundled
+    const r = await store.refreshIndex().catch(e => e);
+    assert.ok(r instanceof Error);
+    assert.equal(fetchCalls, 1);
+    const snap = store.listSnapshot();
+    assert.equal(snap.indexSource, 'bundled');
+    await store.install('local-theme');
+    assert.equal(store.listSnapshot().activeTheme, 'local-theme');
+    assert.match(store.compileInstalledTheme().css, /webkit-scrollbar/);
 });

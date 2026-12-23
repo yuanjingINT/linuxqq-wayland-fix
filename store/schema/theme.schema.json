@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "qqstore-theme-manifest",
+  "title": "主题包 manifest.json",
+  "type": "object",
+  "required": ["id", "type", "name", "version", "permissions"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "type": { "const": "theme" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+([-+][0-9A-Za-z.-]+)?$" },
+    "author": { "type": "string" },
+    "description": { "type": "string" },
+    "hostRange": { "type": "string", "default": "*" },
+    "permissions": { "type": "array", "items": { "const": "theme:css" }, "minItems": 1 },
+    "css": { "type": "string", "default": "style.css", "description": "相对包根的 CSS 入口" }
+  }
+}

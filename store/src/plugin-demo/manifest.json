@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "demo-badge",
+  "type": "plugin",
+  "name": "示例角标",
+  "version": "1.0.0",
+  "author": "yuanjingINT",
+  "description": "演示插件：在窗口右下角显示一个小角标，用来确认主进程/渲染层入口与卸载清理都正常。",
+  "hostRange": ">=0.2.0 <1.0.0",
+  "permissions": ["plugin:main", "plugin:renderer"],
+  "category": "示例",
+  "tags": ["示例", "角标"],
+  "main": "main.cjs",
+  "renderer": "renderer.js"
+}

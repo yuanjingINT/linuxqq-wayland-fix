@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "qqstore-index",
+  "title": "主题商城 / 插件商城索引",
+  "type": "object",
+  "required": ["schema", "packages"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "updatedAt": { "type": "string", "description": "ISO 时间，可留空" },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "name", "version", "download", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+          "type": { "enum": ["theme", "plugin"] },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+([-+][0-9A-Za-z.-]+)?$" },
+          "author": { "type": "string" },
+          "description": { "type": "string" },
+          "homepage": { "type": "string" },
+          "category": { "type": "string" },
+          "preview": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "hostRange": { "type": "string", "description": "semver 范围，例如 >=0.2.0 <1.0.0" },
+          "permissions": {
+            "type": "array",
+            "items": { "enum": ["theme:css", "plugin:main", "plugin:renderer", "network", "filesystem"] }
+          },
+          "download": { "type": "string", "description": "相对索引地址的路径或完整 URL" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

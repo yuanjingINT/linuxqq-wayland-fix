@@ -1,0 +1,15 @@
+/* 薄荷绿色细滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(72, 199, 142, .62);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(72, 199, 142, .9);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "qqstore-plugin-manifest",
+  "title": "插件包 manifest.json",
+  "type": "object",
+  "required": ["id", "type", "name", "version", "permissions"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "type": { "const": "plugin" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+([-+][0-9A-Za-z.-]+)?$" },
+    "author": { "type": "string" },
+    "description": { "type": "string" },
+    "hostRange": { "type": "string", "default": "*" },
+    "permissions": {
+      "type": "array",
+      "items": { "enum": ["plugin:main", "plugin:renderer", "network", "filesystem"] }
+    },
+    "main": { "type": "string", "description": "主进程入口，声明后必须在 permissions 里带 plugin:main" },
+    "renderer": { "type": "string", "description": "渲染层入口，声明后必须在 permissions 里带 plugin:renderer" }
+  }
+}

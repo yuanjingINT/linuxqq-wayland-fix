@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mint-scroll",
+  "type": "theme",
+  "name": "薄荷滚动条",
+  "version": "1.0.0",
+  "author": "yuanjingINT",
+  "description": "把滚动条换成薄荷绿色细条，不改变 QQ 其它布局，深浅色下都清楚。",
+  "hostRange": ">=0.2.0 <1.0.0",
+  "permissions": ["theme:css"],
+  "category": "极简",
+  "tags": ["滚动条", "薄荷", "轻量"],
+  "css": "style.css"
+}

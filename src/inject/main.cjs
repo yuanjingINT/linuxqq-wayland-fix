@@ -64,4 +64,10 @@ try {
     console.error('[qq-inject] 深浅色跟随系统加载失败:', error && error.stack || error);
 }
 
+try {
+    require('./store.cjs').install();
+} catch (error) {
+    console.error('[qq-inject] 主题/插件商城加载失败:', error && error.stack || error);
+}
+
 require(original);

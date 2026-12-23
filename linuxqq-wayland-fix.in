@@ -35,6 +35,9 @@
 #   QQ_WINRESIZE_DISABLE=1    关闭内置浏览器/频道窗口的子视图尺寸修复（排查问题用）
 #   QQ_SHAREBAR_DISABLE=1     关闭屏幕共享工具栏的开窗尺寸修复（工具栏照旧按收起态的尺寸开窗，位置偏右）
 #   QQ_THEMESYNC_DISABLE=1    关闭深浅色实时跟随系统的修复（切换系统主题后 QQ 可能停在启动时的深浅色）
+#   QQ_STORE_DISABLE=1        关闭主题商城 / 插件商城（不注入面板、不加载商城插件）
+#   QQ_STORE_INDEX_URL       商城索引地址（默认 fork 仓库的 store/index.json，可换镜像或本地文件）
+#   QQ_STORE_INDEX_OFFLINE=1  启动时不自动联网刷新索引（仍可在设置页手动刷新）
 #   QQ_LINKCARD_FETCH         链接卡片的数据由谁抓：known（默认，内置名单里的大站本机抓，其余交给腾讯的解析服务）|
 #                             all（所有公网站点都本机抓，发链接的人能借此拿到你的 IP）| tencent（只用腾讯的，本机不访问链接）
 #   QQ_WAYLAND_FIX_VIDEO_PLAYER  QQ 播不了的视频（HEVC/H.265、10bit H.264、mkv 等，原本黑屏）交给谁：
@@ -1180,6 +1183,8 @@ fi
 
 # 在设 LD_PRELOAD 之前查（会跑 xdg-mime），结果交给 libqq-borderfix。
 export QQ_WAYLAND_FIX_VIDEO_PLAYER="$(video_player_mode)"
+# 商城按这个版本判断主题/插件的 hostRange 是否兼容。
+export QQ_WAYLAND_FIX_VERSION="$VERSION"
 
 preload=""
 for lib in "$SCREENSHARE_LIB" "$CLIPBOARD_LIB" "$SCREENSHOT_LIB" "$BORDERFIX_LIB" "$IME_LIB" "$INJECT_LIB"; do

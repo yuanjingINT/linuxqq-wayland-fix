@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-23T11:47:44.267Z",
+  "packages": [
+    {
+      "id": "demo-badge",
+      "type": "plugin",
+      "name": "示例角标",
+      "version": "1.0.0",
+      "author": "yuanjingINT",
+      "description": "演示插件：在窗口右下角显示一个小角标，用来确认主进程/渲染层入口与卸载清理都正常。",
+      "homepage": "",
+      "category": "示例",
+      "tags": [
+        "示例",
+        "角标"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:renderer"
+      ],
+      "download": "packages/demo-badge-1.0.0.tar.gz",
+      "sha256": "b34bfadf3882e606cdd6c0246b3be5d6d05b36330288b963c8b07539cf272492",
+      "size": 993
+    },
+    {
+      "id": "mint-scroll",
+      "type": "theme",
+      "name": "薄荷滚动条",
+      "version": "1.0.0",
+      "author": "yuanjingINT",
+      "description": "把滚动条换成薄荷绿色细条，不改变 QQ 其它布局，深浅色下都清楚。",
+      "homepage": "",
+      "category": "极简",
+      "tags": [
+        "滚动条",
+        "薄荷",
+        "轻量"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "theme:css"
+      ],
+      "download": "packages/mint-scroll-1.0.0.tar.gz",
+      "sha256": "52b0461638245bc2006c644d26aeef5eec0cc87de987aa10a690cdcd9cdd6a13",
+      "size": 539
+    }
+  ]
+}

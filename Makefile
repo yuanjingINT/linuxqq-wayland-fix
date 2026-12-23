@@ -123,6 +123,9 @@ install: all
 	install -Dm755 $(INJ_LIB)        $(DESTDIR)$(LIBEXECDIR)/$(INJ_LIB)
 	install -Dm755 $(PTT_DECODE)     $(DESTDIR)$(LIBEXECDIR)/$(PTT_DECODE)
 	for f in src/inject/*; do install -Dm644 "$$f" "$(DESTDIR)$(LIBEXECDIR)/inject/$${f##*/}"; done
+	install -Dm644 store/index.json   $(DESTDIR)$(LIBEXECDIR)/store/index.json
+	for f in store/packages/*.tar.gz; do [ -f "$$f" ] && install -Dm644 "$$f" "$(DESTDIR)$(LIBEXECDIR)/store/packages/$${f##*/}"; done
+	for f in store/schema/*.json; do install -Dm644 "$$f" "$(DESTDIR)$(LIBEXECDIR)/store/schema/$${f##*/}"; done
 	install -Dm755 $(SHOT_HELPER)     $(DESTDIR)$(LIBEXECDIR)/$(SHOT_HELPER)
 	install -Dm755 src/xdg-open      $(DESTDIR)$(LIBEXECDIR)/bin/xdg-open
 	install -Dm644 $(SHOT_HELPER_DESKTOP) $(DESTDIR)$(DATADIR)/applications/$(SHOT_HELPER_DESKTOP)
@@ -146,4 +149,7 @@ build/dmabuf-format-test: tools/dmabuf-format-test.c src/qq-wl-portal.c
 check-dmabuf: build/dmabuf-format-test
 	./build/dmabuf-format-test
 
-.PHONY: all install clean print-version check-dmabuf
+check-store:
+	node --test test/store.test.cjs test/store-electron.test.cjs
+
+.PHONY: all install clean print-version check-dmabuf check-store

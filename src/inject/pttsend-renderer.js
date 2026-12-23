@@ -525,9 +525,12 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'qq-ps-btn';
+        // 琉璃等主题按 QQ 原生工具栏结构（.bar-icon > .icon-item[aria-label]）重排菜单：
+        // 只挂 .qq-ps-btn 会被主题的 .bar-icon:not(:has(.icon-item[aria-label])) 规则隐藏。
+        btn.className = 'qq-ps-btn icon-item';
         btn.title = '发送语音';
         btn.setAttribute('aria-label', '发送语音');
+        btn.dataset.liuliLabel = '发送语音';
         btn.innerHTML = MIC_SVG;
         btn.addEventListener('click', e => {
             e.preventDefault();

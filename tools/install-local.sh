@@ -139,6 +139,10 @@ for f in \
     lib/linuxqq-wayland-fix/inject/store.cjs \
     lib/linuxqq-wayland-fix/inject/store-core.cjs \
     lib/linuxqq-wayland-fix/inject/store-renderer.js \
+    lib/linuxqq-wayland-fix/inject/litelloader.cjs \
+    lib/linuxqq-wayland-fix/inject/ll-preload-api.js \
+    lib/linuxqq-wayland-fix/inject/ll-preload-module.js \
+    lib/linuxqq-wayland-fix/inject/ll-renderer-bootstrap.js \
     lib/linuxqq-wayland-fix/store/index.json \
     lib/linuxqq-wayland-fix/store/packages/mint-scroll-1.0.0.tar.gz \
     lib/linuxqq-wayland-fix/store/packages/demo-badge-1.0.0.tar.gz; do

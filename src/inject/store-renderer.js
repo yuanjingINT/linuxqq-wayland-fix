@@ -20,6 +20,7 @@
     const PERM_LABEL = {
         'theme:css': '主题样式',
         'plugin:main': 'QQ 主进程',
+        'plugin:preload': '预加载',
         'plugin:renderer': 'QQ 界面',
         'network': '网络访问',
         'filesystem': '读写文件',
@@ -276,6 +277,7 @@
         if (pkg.installed) tags.appendChild(el('span', 'qqs-tag ok', '已安装'));
         if (pkg.hasUpdate) tags.appendChild(el('span', 'qqs-tag warn', '可更新到 ' + pkg.version));
         if (pkg.unlisted) tags.appendChild(el('span', 'qqs-tag warn', '索引中已下架'));
+        if (pkg.format === 'liteloader') tags.appendChild(el('span', 'qqs-tag', 'LiteLoader'));
         if (pkg.type === 'plugin' && pkg.installed && state.error) tags.appendChild(el('span', 'qqs-tag bad', '已自动禁用'));
         if (!pkg.hostCompatible) tags.appendChild(el('span', 'qqs-tag bad', '不兼容 ' + hostVersion));
         for (const p of pkg.permissions || []) tags.appendChild(el('span', 'qqs-tag perm', PERM_LABEL[p] || p));

@@ -27,8 +27,14 @@ const fakeElectron = {
     app: fakeApp,
     protocol: {
         registerSchemesAsPrivileged() {},
+        isProtocolRegistered: () => false,
         handle(scheme, handler) { if (scheme === 'qqstore') capturedProtocolHandler = handler; },
     },
+    ipcMain: new EventEmitter(),
+    shell: { openExternal() {}, openPath() {} },
+    net: { fetch: async () => new Response('') },
+    session: { defaultSession: { protocol: { isProtocolRegistered: () => false, handle() {} } } },
+    BrowserWindow: Object.assign(function BrowserWindow() {}, { getAllWindows: () => [] }),
     webContents: { getAllWebContents: () => [] },
 };
 
@@ -65,9 +71,9 @@ test('store.cjs：注册协议、安装/应用/卸载主题与插件', async () 
 
     await storeMod.store.refreshIndex();
     let snap = storeMod.snapshotWithExtras();
-    assert.equal(snap.packages.length, 6);
-    assert.equal(snap.packages.filter(p => p.type === 'theme').length, 3);
-    assert.equal(snap.packages.filter(p => p.type === 'plugin').length, 3);
+    assert.equal(snap.packages.length, 12);
+    assert.equal(snap.packages.filter(p => p.type === 'theme').length, 6);
+    assert.equal(snap.packages.filter(p => p.type === 'plugin').length, 6);
     assert.ok(snap.packages.every(p => p.hostCompatible));
 
     // 安装主题

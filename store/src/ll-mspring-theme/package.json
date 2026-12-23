@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/qwqnt-community/types/main/plugin.schema.json",
+  "name": "mspring-theme",
+  "version": "2.1.3",
+  "description": "QwQNT 主题，优雅 · 粉粉 · 细致",
+  "main": "./main/qwqnt.js",
+  "type": "commonjs",
+  "author": "MUKAPP",
+  "license": "MIT",
+  "scripts": {
+    "clean": "rimraf dist src/style.min.css src/heti-addon.js src/heti-m.css mspring-theme.zip",
+    "build:heti:css": "sass --silence-deprecation=import,global-builtin --no-source-map vendor/heti/heti-m.scss src/heti-m.css",
+    "build:heti:js": "esbuild vendor/heti/js/heti-entry.js --bundle --format=iife --platform=browser --charset=utf8 --outfile=src/heti-addon.js",
+    "build:heti": "npm run build:heti:css && npm run build:heti:js",
+    "build:css": "sass src/style.scss | postcss -o src/style.min.css",
+    "build": "npm run clean && npm run build:heti && npm run build:css && node pack.js",
+    "dev": "npm run build:heti && npm run build:css && nodemon --watch src/style.scss --watch src/scss --watch vendor/heti -e scss,js --ignore src/heti-addon.js --ignore src/style.min.css --ignore src/heti-m.css --exec \"npm run build:heti && npm run build:css\""
+  },
+  "qwqnt": {
+    "name": "MSpring Theme",
+    "icon": "./res/brush_FILL0_wght300_GRAD0_opsz24.svg",
+    "inject": {
+      "preload": "./preload/index.js",
+      "renderer": "./renderer/qwqnt.js"
+    },
+    "dependencies": {
+      "qwqnt-hako": "^1.0.1"
+    }
+  },
+  "devDependencies": {
+    "archiver": "^7.0.1",
+    "autoprefixer": "^10.4.21",
+    "cssnano": "^7.1.2",
+    "esbuild": "^0.28.0",
+    "heti-findandreplacedomtext": "^0.5.0",
+    "nodemon": "^3.1.10",
+    "postcss": "^8.5.6",
+    "postcss-cli": "^11.0.1",
+    "rimraf": "^6.1.0",
+    "sass": "^1.93.3"
+  }
+}

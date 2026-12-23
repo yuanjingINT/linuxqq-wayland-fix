@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const core = require('./store-core.cjs');
+const litelloader = require('./litelloader.cjs');
 
 const TAG = '[qq-store]';
 const PAGE = 'app://./renderer/index.html';
@@ -393,7 +394,27 @@ async function dispatchStorePath(fullPath) {
             const [op, type, rawId] = parts;
             const id = rawId === undefined ? '' : decodeURIComponent(rawId).toLowerCase();
             debugLog('action', op, type, id);
-            const result = await handleAction(op, type, id);
+            const idFormat = pkgId => {
+                if (!pkgId || pkgId === '-') return '';
+                try { return (store.scanInstalled(type).find(item => item.id === pkgId) || {}).format || ''; } catch { return ''; }
+            };
+            const beforeFormat = idFormat(id);
+            const beforeActive = store.readState().activeTheme;
+            let result = await handleAction(op, type, id);
+            const afterFormat = idFormat(id);
+            let llTouched = beforeFormat === 'liteloader' || afterFormat === 'liteloader';
+            if (!llTouched && op === 'apply' && type === 'theme') {
+                const afterActive = store.readState().activeTheme;
+                if ((beforeActive && idFormat(beforeActive) === 'liteloader') ||
+                    (afterActive && idFormat(afterActive) === 'liteloader')) llTouched = true;
+            }
+            if (llTouched) {
+                result = {
+                    ...result,
+                    warning: [result && result.warning, 'LiteLoader 包的 preload/renderer 改动需要重启 QQ 后生效'].filter(Boolean).join('；'),
+                };
+            }
+            try { litelloader.onStoreChanged(); } catch (error) { log('同步 LiteLoader 状态失败:', error && error.message || error); }
             await broadcastAll();
             return { ok: true, result, ...snapshotWithExtras() };
         }
@@ -479,18 +500,35 @@ function install() {
 
     let schemeOk = false;
     try {
-        protocol.registerSchemesAsPrivileged([{
-            scheme: 'qqstore',
-            privileges: {
-                standard: true, secure: true, supportFetchAPI: true,
-                corsEnabled: true, bypassCSP: true, stream: true,
+        protocol.registerSchemesAsPrivileged([
+            {
+                scheme: 'qqstore',
+                privileges: {
+                    standard: true, secure: true, supportFetchAPI: true,
+                    corsEnabled: true, bypassCSP: true, stream: true,
+                },
             },
-        }]);
+            {
+                // LiteLoader 插件用 local:// 读自己目录里的预加载/渲染脚本
+                scheme: 'local',
+                privileges: {
+                    standard: false, allowServiceWorkers: true, corsEnabled: false,
+                    supportFetchAPI: true, stream: true, bypassCSP: true,
+                },
+            },
+        ]);
         schemeOk = true;
     } catch (error) { log('注册 scheme 失败:', error && error.message || error); }
 
+    try {
+        litelloader.install({ store, log, debugLog, dataDir, localSchemePrivileged: schemeOk });
+    } catch (error) {
+        log('LiteLoader 兼容层初始化失败:', error && error.message || error);
+    }
+
     app.whenReady().then(() => {
         registerProtocol();
+        try { litelloader.onReady(); } catch (error) { log('LiteLoader 兼容层启动失败:', error && error.message || error); }
         // 渲染层 RPC 轮询（主通道；不依赖自定义协议 fetch）。
         const pollTimer = setInterval(() => { pollRendererRequests().catch(() => {}); }, 250);
         if (pollTimer && typeof pollTimer.unref === 'function') pollTimer.unref();

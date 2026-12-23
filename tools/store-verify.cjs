@@ -62,7 +62,12 @@ async function main() {
             if (!m.ok) throw new Error('manifest 不合法: ' + m.errors.join('; '));
             if (m.manifest.id !== entry.id || m.manifest.version !== entry.version)
                 throw new Error(`manifest id/version 与索引不一致: ${m.manifest.id}@${m.manifest.version}`);
-            if (entry.type === 'theme') core.compileThemeCss(tmp, m.manifest);
+            if (m.manifest.format === 'liteloader') {
+                for (const key of ['main', 'preload', 'renderer']) {
+                    const rel = m.manifest.injects && m.manifest.injects[key];
+                    if (rel && !fs.existsSync(path.join(tmp, rel))) throw new Error(`injects.${key} 不存在: ${rel}`);
+                }
+            } else if (entry.type === 'theme') core.compileThemeCss(tmp, m.manifest);
             else {
                 for (const key of ['main', 'renderer']) {
                     if (m.manifest[key] && !fs.existsSync(path.join(tmp, m.manifest[key])))

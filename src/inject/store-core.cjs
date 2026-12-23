@@ -13,7 +13,7 @@ const zlib = require('node:zlib');
 
 const SCHEMA = 1;
 const TYPES = ['theme', 'plugin'];
-const ALLOWED_PERMISSIONS = ['theme:css', 'plugin:main', 'plugin:renderer', 'network', 'filesystem'];
+const ALLOWED_PERMISSIONS = ['theme:css', 'plugin:main', 'plugin:preload', 'plugin:renderer', 'network', 'filesystem'];
 const ID_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const MAX_INDEX_BYTES = 1 << 20;
 const MAX_PACKAGE_BYTES = 8 << 20;
@@ -130,9 +130,65 @@ function normalizePermissions(list, fallback) {
     return out;
 }
 
+function isLiteLoaderManifest(raw) {
+    return isObject(raw) && raw.manifest_version === 4;
+}
+
+// LiteLoaderQQNT 的 manifest.json 原样留在包里，不改上游文件；运行时由 litelloader.cjs 读取。
+// 这里把它归一化成商城的 manifest 字段，id 用 ll-<slug> 避免和商城自己的包冲突。
+function validateLiteLoaderManifest(raw, expectedType) {
+    const errors = [];
+    const slug = typeof raw.slug === 'string' ? raw.slug.trim() : '';
+    if (!slug || !/^[A-Za-z0-9._-]{1,60}$/.test(slug)) errors.push('slug 不合法');
+    // LiteLoader 主题有时在 manifest 里写成 extension（例如琉璃），类型以索引/source-meta 为准，
+    // 这里不按 expectedType 拒绝；目录由商城 type 决定，运行时只认 slug 和 injects。
+    const type = expectedType && TYPES.includes(expectedType) ? expectedType
+        : (raw.type === 'theme' ? 'theme' : 'plugin');
+    if (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 80) errors.push('name 不合法');
+    if (!parseVersion(raw.version)) errors.push(`version 不是合法 semver: ${raw.version}`);
+    const injects = {};
+    if (raw.injects !== undefined && !isObject(raw.injects)) errors.push('injects 必须是对象');
+    for (const key of ['main', 'preload', 'renderer']) {
+        const value = raw.injects && raw.injects[key];
+        if (value === undefined) continue;
+        // LiteLoader manifest 常见写法是 "./src/main.js"，去掉开头的 ./ 再按商城的安全路径规则校验
+        const rel = safeRelativePath(typeof value === 'string' ? value.replace(/^\.\//, '') : value);
+        if (!rel) { errors.push(`injects.${key} 路径不合法`); continue; }
+        injects[key] = rel;
+    }
+    if (!Object.keys(injects).length) errors.push('injects 里至少要有一个入口');
+    const permissions = [];
+    if (injects.main) permissions.push('plugin:main');
+    if (injects.preload) permissions.push('plugin:preload');
+    if (injects.renderer) permissions.push('plugin:renderer');
+    let author = '';
+    if (Array.isArray(raw.authors)) author = raw.authors.map(a => a && a.name || '').filter(Boolean).join(', ');
+    else if (raw.author && typeof raw.author === 'object') author = raw.author.name || '';
+    else if (typeof raw.author === 'string') author = raw.author;
+    const id = ('ll-' + slug.toLowerCase().replace(/[^a-z0-9._-]/g, '-')).slice(0, 63);
+    return {
+        ok: errors.length === 0,
+        errors,
+        manifest: {
+            schema: SCHEMA, id, type, name: raw.name, version: raw.version,
+            author: author.slice(0, 500), description: String(raw.description || '').slice(0, 500),
+            homepage: String(raw.homepage || (raw.repository && raw.repository.repo) || '').slice(0, 500),
+            source: raw.homepage || '',
+            license: String(raw.license || '').slice(0, 500),
+            hostRange: typeof raw.hostRange === 'string' ? raw.hostRange : '>=0.2.0 <1.0.0',
+            permissions,
+            format: 'liteloader',
+            slug,
+            injects,
+            platform: Array.isArray(raw.platform) ? raw.platform : ['win32', 'linux', 'darwin'],
+        },
+    };
+}
+
 function validateManifest(raw, expectedType) {
     const errors = [];
     if (!isObject(raw)) return { ok: false, errors: ['manifest 不是对象'] };
+    if (isLiteLoaderManifest(raw)) return validateLiteLoaderManifest(raw, expectedType);
     if (raw.schema !== undefined && raw.schema !== SCHEMA) errors.push(`不支持的 manifest schema: ${raw.schema}`);
     const id = raw.id;
     if (typeof id !== 'string' || !ID_RE.test(id)) errors.push('id 不合法');
@@ -182,7 +238,7 @@ function validateIndexEntry(raw) {
     const hostRange = raw.hostRange === undefined ? '*' : raw.hostRange;
     const permissions = normalizePermissions(raw.permissions, raw.type === 'theme' ? ['theme:css'] : []);
     if (permissions === null) errors.push('permissions 含未知权限');
-    for (const k of ['author', 'description', 'homepage', 'preview', 'category', 'source', 'license']) {
+    for (const k of ['author', 'description', 'homepage', 'preview', 'category', 'source', 'license', 'format']) {
         if (raw[k] !== undefined && (typeof raw[k] !== 'string' || raw[k].length > 500)) errors.push(`${k} 不合法`);
     }
     if (raw.tags !== undefined && (!Array.isArray(raw.tags) || raw.tags.some(t => typeof t !== 'string' || t.length > 40)))
@@ -195,7 +251,7 @@ function validateIndexEntry(raw) {
             id: raw.id, type: raw.type, name: raw.name, version: raw.version,
             author: raw.author || '', description: raw.description || '',
             homepage: raw.homepage || '', preview: raw.preview || '', category: raw.category || '',
-            source: raw.source || '', license: raw.license || '',
+            source: raw.source || '', license: raw.license || '', format: raw.format || '',
             tags: raw.tags || [], download: raw.download, sha256: raw.sha256.toLowerCase(),
             size: raw.size, hostRange, permissions: permissions || [],
         },
@@ -640,7 +696,15 @@ class PackageStore {
                 const allowed = new Set(entry.permissions || []);
                 for (const p of m.permissions)
                     if (!allowed.has(p)) throw new Error(`manifest 申请了索引未列出的权限: ${p}`);
-                if (type === 'theme') {
+                if (m.format === 'liteloader') {
+                    // LiteLoader 包原样保留上游 manifest.json，只检查 injects 入口都在包里。
+                    for (const key of ['main', 'preload', 'renderer']) {
+                        if (!m.injects || !m.injects[key]) continue;
+                        const file = path.resolve(tmpDir, m.injects[key]);
+                        if (!file.startsWith(path.resolve(tmpDir) + path.sep) || !fs.existsSync(file))
+                            throw new Error(`injects.${key} 入口不存在: ${m.injects[key]}`);
+                    }
+                } else if (type === 'theme') {
                     // 提前编译一次，确保 CSS/资源可用，避免装上之后才在应用时失败。
                     compileThemeCss(tmpDir, m);
                 } else {
@@ -760,6 +824,8 @@ class PackageStore {
         const manifestRaw = readJson(path.join(dir, 'manifest.json'));
         const checked = manifestRaw ? validateManifest(manifestRaw, 'theme') : { ok: false, errors: ['manifest 丢失'] };
         if (!checked.ok) throw new Error('当前主题损坏: ' + checked.errors.join('; '));
+        // LiteLoader 主题由兼容层直接注入 CSS/JS，不走商城的纯 CSS 编译。
+        if (checked.manifest.format === 'liteloader') return { id: state.activeTheme, css: '' };
         return { id: state.activeTheme, css: compileThemeCss(dir, checked.manifest) };
     }
 
@@ -781,6 +847,7 @@ class PackageStore {
                 ...p,
                 hostCompatible: satisfies(this.hostVersion, p.hostRange),
                 installed: !!inst,
+                format: (inst && inst.format) || p.format || '',
                 installedVersion: inst && !inst.broken ? inst.version : '',
                 hasUpdate,
                 broken: !!(inst && inst.broken),
@@ -797,7 +864,7 @@ class PackageStore {
                 permissions: item.permissions || [], hostRange: item.hostRange || '*',
                 hostCompatible: item.broken ? false : !!item.compatible,
                 installed: true, installedVersion: item.version || '', hasUpdate: false,
-                broken: !!item.broken, brokenError: item.error || '', download: '', sha256: '', unlisted: true,
+                format: item.format || '', broken: !!item.broken, brokenError: item.error || '', download: '', sha256: '', unlisted: true,
             });
         }
         return {
@@ -817,6 +884,7 @@ function publicInstalled(item) {
         id: item.id, type: item.type, name: item.name || item.id, version: item.version || '',
         author: item.author || '', description: item.description || '',
         permissions: item.permissions || [], hostRange: item.hostRange || '*',
+        format: item.format || '', slug: item.slug || '',
         compatible: !!item.compatible, broken: !!item.broken, error: item.error || '',
         installedAt: item.installedAt || '', sha256: item.sha256 || '',
     };

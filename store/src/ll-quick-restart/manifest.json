@@ -1,0 +1,24 @@
+{
+    "manifest_version": 4,
+    "type": "extension",
+    "name": "快速重启",
+    "slug": "quick_restart",
+    "description": "在主窗口左下角添加一个红色「快速重启」按钮，确认后重启 QQNT。",
+    "version": "1.0.0",
+    "authors": [
+        {
+            "name": "MPGFTeam",
+            "link": "https://github.com/MPGFTeam"
+        }
+    ],
+    "platform": [
+        "win32",
+        "linux",
+        "darwin"
+    ],
+    "injects": {
+        "main": "./src/main.js",
+        "preload": "./src/preload.js",
+        "renderer": "./src/renderer.js"
+    }
+}

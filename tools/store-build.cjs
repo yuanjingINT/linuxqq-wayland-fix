@@ -19,7 +19,7 @@ const indexPath = path.join(root, 'store', 'index.json');
 
 function walk(dir, base, out) {
     for (const name of fs.readdirSync(dir).sort()) {
-        if (name === '.DS_Store') continue;
+        if (name === '.DS_Store' || name === 'source-meta.json') continue;
         const full = path.join(dir, name);
         const rel = path.relative(base, full).split(path.sep).join('/');
         const st = fs.statSync(full);
@@ -41,7 +41,9 @@ function main() {
         const checked = core.validateManifest(manifest);
         if (!checked.ok) throw new Error(`${name}: manifest 不合法: ${checked.errors.join('; ')}`);
         const m = checked.manifest;
-        if (m.type === 'theme') {
+        let meta = {};
+        try { meta = JSON.parse(fs.readFileSync(path.join(dir, 'source-meta.json'), 'utf8')) || {}; } catch { /* 可选 */ }
+        if (m.type === 'theme' && m.format !== 'liteloader') {
             // 提前编译一遍 CSS，外链/坏资源在打包时就失败，别等用户点了安装才报错。
             core.compileThemeCss(dir, m);
         }
@@ -53,16 +55,17 @@ function main() {
         fs.writeFileSync(outFile, buf, { mode: 0o644 });
         packages.push({
             id: m.id,
-            type: m.type,
-            name: m.name,
+            type: meta.type || m.type,
+            name: meta.name || m.name,
             version: m.version,
-            author: m.author || '',
-            description: m.description || '',
-            homepage: m.homepage || '',
-            source: m.source || '',
-            license: m.license || '',
-            category: m.category || '',
-            tags: m.tags || [],
+            author: meta.author || m.author || '',
+            description: meta.description || m.description || '',
+            homepage: meta.homepage || m.homepage || '',
+            source: meta.source || m.source || '',
+            license: meta.license || m.license || '',
+            format: m.format || '',
+            category: meta.category || m.category || (m.format === 'liteloader' ? 'LiteLoader' : ''),
+            tags: [...new Set([...(meta.tags || m.tags || []), ...(m.format === 'liteloader' ? ['LiteLoader'] : [])])],
             hostRange: m.hostRange,
             permissions: m.permissions,
             download: 'packages/' + filename,

@@ -24,13 +24,14 @@
           "homepage": { "type": "string" },
           "source": { "type": "string" },
           "license": { "type": "string" },
+          "format": { "type": "string", "enum": ["", "liteloader"] },
           "category": { "type": "string" },
           "preview": { "type": "string" },
           "tags": { "type": "array", "items": { "type": "string" } },
           "hostRange": { "type": "string", "description": "semver 范围，例如 >=0.2.0 <1.0.0" },
           "permissions": {
             "type": "array",
-            "items": { "enum": ["theme:css", "plugin:main", "plugin:renderer", "network", "filesystem"] }
+            "items": { "enum": ["theme:css", "plugin:main", "plugin:preload", "plugin:renderer", "network", "filesystem"] }
           },
           "download": { "type": "string", "description": "相对索引地址的路径或完整 URL" },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },

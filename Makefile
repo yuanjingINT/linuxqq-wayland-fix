@@ -150,6 +150,6 @@ check-dmabuf: build/dmabuf-format-test
 	./build/dmabuf-format-test
 
 check-store:
-	node --test test/store.test.cjs test/store-electron.test.cjs
+	node --test test/store.test.cjs test/store-electron.test.cjs test/litelloader.test.cjs
 
 .PHONY: all install clean print-version check-dmabuf check-store

@@ -294,6 +294,57 @@ test('索引不可达/损坏时退回随包索引，不影响运行', async () =
     assert.equal(snap.packages[0].id, 'offline-theme');
 });
 
+test('LiteLoader manifest：归一化字段、权限与安装（原始 manifest.json 不改）', async () => {
+    const raw = {
+        manifest_version: 4, type: 'extension', name: 'LL 测试插件', slug: 'MyPlugin',
+        description: 'd', version: '1.2.3', authors: [{ name: '作者', link: 'https://example.com' }],
+        platform: ['win32', 'linux', 'darwin'],
+        injects: { main: './src/main.js', preload: './src/preload.js', renderer: './src/renderer.js' },
+    };
+    const checked = core.validateManifest(raw, 'plugin');
+    assert.equal(checked.ok, true, checked.errors.join('; '));
+    assert.equal(checked.manifest.id, 'll-myplugin');
+    assert.equal(checked.manifest.format, 'liteloader');
+    assert.equal(checked.manifest.slug, 'MyPlugin');
+    assert.deepEqual(checked.manifest.permissions, ['plugin:main', 'plugin:preload', 'plugin:renderer']);
+    assert.equal(checked.manifest.hostRange, '>=0.2.0 <1.0.0');
+
+    const themeChecked = core.validateManifest({ ...raw, type: 'theme', slug: 'MyTheme', injects: { renderer: './r.js' } }, 'theme');
+    assert.equal(themeChecked.ok, true);
+    assert.equal(themeChecked.manifest.type, 'theme');
+    assert.deepEqual(themeChecked.manifest.permissions, ['plugin:renderer']);
+
+    const root = tmpDir();
+    const indexDir = path.join(root, 'index');
+    fs.mkdirSync(indexDir, { recursive: true });
+    const files = {
+        'manifest.json': JSON.stringify(raw),
+        'src/main.js': 'exports.onLoad = () => {};\n',
+        'src/preload.js': 'module.exports = {};\n',
+        'src/renderer.js': 'export default {};\n',
+    };
+    const pkg = writePackage(indexDir, 'll-myplugin', '1.2.3', files);
+    const indexFile = writeIndex(indexDir, [{
+        id: 'll-myplugin', type: 'plugin', name: 'LL 测试插件', version: '1.2.3',
+        permissions: ['plugin:main', 'plugin:preload', 'plugin:renderer'],
+        hostRange: '>=0.2.0 <1.0.0', format: 'liteloader',
+        download: pkg.download, sha256: core.sha256(pkg.buf), size: pkg.buf.length,
+    }]);
+    const store = new core.PackageStore({
+        dataDir: path.join(root, 'data'), hostVersion: '0.2.43', indexUrl: indexFile,
+    });
+    await store.refreshIndex();
+    await store.install('ll-myplugin', { type: 'plugin' });
+    const installed = store.scanInstalled('plugin');
+    assert.equal(installed.length, 1);
+    assert.equal(installed[0].format, 'liteloader');
+    assert.equal(installed[0].slug, 'MyPlugin');
+    // 磁盘上的 LiteLoader manifest 原样保留，没有被改写成商城格式
+    const onDisk = JSON.parse(fs.readFileSync(path.join(root, 'data/plugins/ll-myplugin/manifest.json'), 'utf8'));
+    assert.equal(onDisk.manifest_version, 4);
+    assert.equal(onDisk.slug, 'MyPlugin');
+});
+
 test('远程索引 404 回退到随包索引后，相对 download 仍按随包索引解析（回归）', async () => {
     // 复现线上 404：indexUrl 指向不存在的远程 main 分支，实际用的是随包索引；
     // download 是相对路径，必须相对 bundledIndexPath 解析，而不是 indexUrl。

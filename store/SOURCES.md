@@ -10,21 +10,22 @@
 | `demo-badge` | 插件 | 示例角标 | 本项目 | 1.0.0 | 同仓库 | 自写主进程 + 渲染层示例 |
 | `demo-mode` | 插件 | 演示模式 | https://github.com/qianxuu/LiteLoaderQQNT-Plugin-Demo-Mode | 2.2.3 | MIT | 把渲染层逻辑移植为商城插件：去掉 LiteLoader 的 preload/main IPC 和设置页，改用默认模糊区域 + 侧边栏眼睛按钮切换；包含原 LICENSE |
 | `kill-update` | 插件 | 彻底禁用更新 | https://github.com/xh321/LiteLoaderQQNT-Kill-Update | 0.1.6 | MIT | 移植主进程 `webContents.send` 拦截与渲染层关闭更新弹窗逻辑到商城插件 API；包含原 LICENSE |
+| `ll-mspring-theme` | 主题 | MSpring Theme（LiteLoader 完整版） | https://github.com/MUKAPP/mspring-theme | 2.1.3 | MIT | 原样打包 release `mspring-theme.zip`，不改代码；由 LiteLoader 兼容层加载 |
+| `ll-telegram_theme` | 主题 | Telegram Theme（LiteLoader 完整版） | https://github.com/festoney8/LiteLoaderQQNT-Telegram-Theme | 4.5.3 | MIT | 原样打包 release zip，不改代码；由 LiteLoader 兼容层加载 |
+| `ll-liuli-dsh-theme` | 主题 | 琉璃 Liuli（LiteLoader 版） | https://github.com/LilycleHeart/qqnt-liuli-theme (`liteloader` 分支) | 1.3.5 | MIT（README 徽标，仓库无 LICENSE 文件） | 原样打包分支源码，不改代码；manifest 的 `type` 是 extension，商城按主题展示 |
+| `ll-anti_recall` | 插件 | 防撤回 | https://github.com/xh321/LiteLoaderQQNT-Anti-Recall | 0.3.0 | MIT | 浅克隆 master 原样打包，不改代码；由 LiteLoader 兼容层加载 |
+| `ll-background_plugin` | 插件 | 背景插件 | https://github.com/xh321/LiteLoaderQQNT-Background-Plugin | 0.2.24 | MIT | 浅克隆 master 原样打包，不改代码；由 LiteLoader 兼容层加载 |
+| `ll-quick_restart` | 插件 | 快速重启 | https://github.com/MPGFTeam/LiteLoaderQQNT-QuickRestart | 1.0.0 | EPL-2.0 | 浅克隆 main 原样打包，不改代码；由 LiteLoader 兼容层加载 |
 
 ## 为什么 GitHub 上一堆 QQNT 主题/插件没有全部进来
 
-GitHub 上的 QQNT 美化生态绝大多数是给 **LiteLoaderQQNT / QwQNT / SnowLora** 写的插件包，格式是 `manifest_version: 4` + `injects.main/preload/renderer.js`，运行时依赖 `LiteLoader.plugins[...]`、`ipcRenderer`、LiteLoader 的 preload 注入和插件间依赖（例如轻量工具箱依赖 `ipc_interceptor`）。本项目的商城格式是：
+GitHub 上的 QQNT 美化生态绝大多数是给 **LiteLoaderQQNT / QwQNT / SnowLora** 写的插件包，格式是 `manifest_version: 4` + `injects.main/preload/renderer.js`，运行时依赖 `LiteLoader.plugins[...]`、`ipcRenderer`、LiteLoader 的 preload 注入和插件间依赖（例如轻量工具箱依赖 `ipc_interceptor`）。
 
-- 主题：纯 CSS + 本地资源（`theme:css`），编译成 `<style>` 注入
-- 插件：`plugin:main` / `plugin:renderer` 两个入口，走商城自己的 `api`，没有 LiteLoader 兼容层
+- 商店自己格式的主题：纯 CSS + 本地资源（`theme:css`），编译成 `<style>` 注入
+- 商店自己格式的插件：`plugin:main` / `plugin:renderer` 入口，走商城自己的 `api`
+- **LiteLoader 兼容层**（`src/inject/litelloader.cjs` + `ll-preload-*.js` + `ll-renderer-bootstrap.js`）：识别 `manifest_version: 4`，原样保留上游 `manifest.json`，模拟 `LiteLoader.plugins` / `path` / `versions` / `os` / `api.config`，加载 `injects.main` / `preload` / `renderer`，提供 `local://` 协议、BrowserWindow preload 注入和主进程钩子（`onLoad`、`onBrowserWindowCreated`、`onLogin` 等）。`injects` 依赖的复杂插件（例如轻量工具箱依赖 `ipc_interceptor`）目前仍可能不兼容。
 
-所以不能把 LiteLoader 插件原样打包进来，需要逐个移植或以后加兼容层。目前只收录：
-
-1. 许可明确、能直接静态化的 CSS 主题（MSpring、Telegram）
-2. 逻辑简单、能干净移植到商城 API 的插件（演示模式、禁用更新）
-3. 本项目的示例包
-
-像 `LilycleHeart/qqnt-liuli-theme`（320KB 渲染层 JS + SnowLora/LiteLoader 宿主）、`xiyuesaves/lite-tools`（依赖 ipc-interceptor 和 LiteLoader 注入）、`xh321/LiteLoaderQQNT-Anti-Recall` 等复杂插件，没有兼容层之前不会强行塞进索引。
+所以不能把所有 LiteLoader 插件无脑塞进索引：需要兼容层支持、许可明确、包体可下载。现在还收录了 LiteLoader 原样包：主题 MSpring/Telegram/琉璃，插件防撤回/背景插件/快速重启。LiteLoader 包改动后，带 preload/renderer 的部分需要重启 QQ 才生效。
 
 ## 刷新上游内容
 

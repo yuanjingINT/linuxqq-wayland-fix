@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-23T12:37:46.677Z",
+  "updatedAt": "2026-12-23T13:30:36.140Z",
   "packages": [
     {
       "id": "demo-badge",
@@ -102,8 +102,8 @@
         "plugin:renderer"
       ],
       "download": "packages/ll-anti_recall-0.3.0.tar.gz",
-      "sha256": "05e0838edec1744774146e416554bedbe1d27469e873bed1bc361bd3f28de4e1",
-      "size": 21041
+      "sha256": "4add52f17394a341e70ba50628c343a7650f20eea8a8bf9e58064b20bfc178fb",
+      "size": 2547681
     },
     {
       "id": "ll-background_plugin",
@@ -131,6 +131,167 @@
       "download": "packages/ll-background_plugin-0.2.24.tar.gz",
       "sha256": "f70bf2f854050f57f9e51d863f2b38e34e380567c9a620cd2134660f1d2ca415",
       "size": 43544
+    },
+    {
+      "id": "ll-change_summary",
+      "type": "plugin",
+      "name": "修改图片概要",
+      "version": "3.0.0",
+      "author": "WJZ_P",
+      "description": "修改图片/表情包外显消息(未进入群聊时在外部看见的简略文本)（＾∀＾）",
+      "homepage": "https://github.com/WJZ-P/LiteLoaderQQNT-Change-Summary",
+      "source": "https://github.com/WJZ-P/LiteLoaderQQNT-Change-Summary",
+      "license": "EPL-2.0",
+      "format": "liteloader",
+      "category": "工具",
+      "tags": [
+        "图片概要",
+        "消息",
+        "LiteLoader"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:preload",
+        "plugin:renderer"
+      ],
+      "download": "packages/ll-change_summary-3.0.0.tar.gz",
+      "sha256": "61a50f96399c301d433e8bb458e9adfa831357508799493bde06c509f2a00d3b",
+      "size": 330050
+    },
+    {
+      "id": "ll-directly_jump",
+      "type": "plugin",
+      "name": "使用自定义浏览器打开链接并跳过拦截页",
+      "version": "0.1.3",
+      "author": "XiaoHe321",
+      "description": "QQNT内打开外链直接跳转，而不经过拦截页；同时你还可以自定义浏览器，而不一定是默认浏览器打开链接。",
+      "homepage": "https://github.com/xh321/LiteLoaderQQNT-Directly-Jump",
+      "source": "https://github.com/xh321/LiteLoaderQQNT-Directly-Jump",
+      "license": "MIT",
+      "format": "liteloader",
+      "category": "工具",
+      "tags": [
+        "浏览器",
+        "链接",
+        "LiteLoader"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main"
+      ],
+      "download": "packages/ll-directly_jump-0.1.3.tar.gz",
+      "sha256": "97df00f5629c6979eb5776167ab69db429a6698b38509cef9f63226a36f6027c",
+      "size": 8652
+    },
+    {
+      "id": "ll-echo_message",
+      "type": "plugin",
+      "name": "Echo Message",
+      "version": "2.0.1",
+      "author": "WJZ_P",
+      "description": "\"我要+1！\"实现接近原生手机QQ的聊天+1功能(๑>◡<๑)",
+      "homepage": "https://github.com/WJZ-P/LiteLoaderQQNT-Echo-Message",
+      "source": "https://github.com/WJZ-P/LiteLoaderQQNT-Echo-Message",
+      "license": "EPL-2.0",
+      "format": "liteloader",
+      "category": "互动",
+      "tags": [
+        "+1",
+        "复读",
+        "LiteLoader"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:preload",
+        "plugin:renderer"
+      ],
+      "download": "packages/ll-echo_message-2.0.1.tar.gz",
+      "sha256": "c3685b45bcaa21813164a618f99b7892becaf3345de443baa63dd908cf23b98e",
+      "size": 2402914
+    },
+    {
+      "id": "ll-forward-search",
+      "type": "plugin",
+      "name": "合并转发搜索",
+      "version": "1.0.14",
+      "author": "fushengzhenjun",
+      "description": "按内容搜索聊天里的合并转发卡片。输入一句话，直接找回那一整张聊天记录。",
+      "homepage": "https://github.com/fushengzhenjun/LiteLoaderQQNT-Plugin-ForwardSearch",
+      "source": "https://github.com/fushengzhenjun/LiteLoaderQQNT-Plugin-ForwardSearch",
+      "license": "MIT",
+      "format": "liteloader",
+      "category": "搜索",
+      "tags": [
+        "合并转发",
+        "搜索",
+        "LiteLoader"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:preload",
+        "plugin:renderer"
+      ],
+      "download": "packages/ll-forward-search-1.0.14.tar.gz",
+      "sha256": "b704db09b57de1e63eafe7c38c08884b3a3b0955cef4fceaa236cb059e0ea6d0",
+      "size": 92492
+    },
+    {
+      "id": "ll-media_local_view",
+      "type": "plugin",
+      "name": "本地查看图片和视频",
+      "version": "0.1.15",
+      "author": "XiaoHe321",
+      "description": "绕过QQ自带的媒体预览，直接用默认图片查看器或视频播放器查看图片或视频",
+      "homepage": "https://github.com/xh321/LiteLoaderQQNT-Media-Local-View",
+      "source": "https://github.com/xh321/LiteLoaderQQNT-Media-Local-View",
+      "license": "MIT",
+      "format": "liteloader",
+      "category": "工具",
+      "tags": [
+        "图片",
+        "视频",
+        "本地查看器",
+        "LiteLoader"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:preload",
+        "plugin:renderer"
+      ],
+      "download": "packages/ll-media_local_view-0.1.15.tar.gz",
+      "sha256": "7b21d903e56baab25e58e90acfbdfc912d235b3b8dd168fe636f9aee228d93d3",
+      "size": 11615
+    },
+    {
+      "id": "ll-qr_code",
+      "type": "plugin",
+      "name": "二维码解析",
+      "version": "1.3.12",
+      "author": "XiaoHe321",
+      "description": "对聊天消息中的二维码进行解析",
+      "homepage": "https://github.com/xh321/LiteLoaderQQNT-QR-Decode",
+      "source": "https://github.com/xh321/LiteLoaderQQNT-QR-Decode",
+      "license": "MIT",
+      "format": "liteloader",
+      "category": "工具",
+      "tags": [
+        "二维码",
+        "解析",
+        "LiteLoader"
+      ],
+      "hostRange": ">=0.2.0 <1.0.0",
+      "permissions": [
+        "plugin:main",
+        "plugin:preload",
+        "plugin:renderer"
+      ],
+      "download": "packages/ll-qr_code-1.3.12.tar.gz",
+      "sha256": "9aa8f923696d4dda42c3eab2454157f4443458ef37de2a5b69d0dd152bc91b7c",
+      "size": 16141
     },
     {
       "id": "ll-quick_restart",

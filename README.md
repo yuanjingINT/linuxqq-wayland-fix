@@ -115,7 +115,7 @@
 
 - 主题商城 / 插件商城
 
-  QQ 设置页里多了一个「商城」入口，从 `store/index.json` 拉取索引，支持搜索、安装、更新、应用/启停、卸载主题和插件；安装前校验 sha256 与宿主版本，失败自动回滚，插件加载异常自动禁用。带 **LiteLoaderQQNT 兼容层**，可直接安装运行 `manifest_version: 4` 的 LiteLoader 主题/插件（main/preload/renderer 注入、`local://` 协议、`LiteLoader` 全局 API）。当前内置 6 个主题和 6 个插件（含 MSpring、Telegram、琉璃、防撤回、背景插件、快速重启等真实项目），来源与许可见 [store/SOURCES.md](store/SOURCES.md)。默认使用受信任 JS 包模型（不是沙箱），详见 [docs/商城.md](docs/商城.md)。可以用 `QQ_STORE_DISABLE=1` 关闭，`QQ_STORE_INDEX_URL` 换索引源。
+  QQ 设置页里多了一个「商城」入口，从 `store/index.json` 拉取索引，支持搜索、安装、更新、应用/启停、卸载主题和插件；安装前校验 sha256 与宿主版本，失败自动回滚，插件加载异常自动禁用。带 **LiteLoaderQQNT 兼容层**，可直接安装运行 `manifest_version: 4` 的 LiteLoader 主题/插件（main/preload/renderer 注入、`local://` 协议、`LiteLoader` 全局 API）。当前内置 6 个主题和 12 个插件（含 MSpring、Telegram、琉璃、防撤回、背景插件、快速重启、二维码解析、合并转发搜索等真实项目），来源与许可见 [store/SOURCES.md](store/SOURCES.md)。默认使用受信任 JS 包模型（不是沙箱），详见 [docs/商城.md](docs/商城.md)。可以用 `QQ_STORE_DISABLE=1` 关闭，`QQ_STORE_INDEX_URL` 换索引源。
 
 >除此之外还有更多异常。详细的逆向分析和原理见由 Deepseek V4.1 Flash 和 Opus 5.5 排查生成的：[docs/原理详解.md](docs/原理详解.md)。
 

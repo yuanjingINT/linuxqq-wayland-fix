@@ -13,9 +13,15 @@
 | `ll-mspring-theme` | 主题 | MSpring Theme（LiteLoader 完整版） | https://github.com/MUKAPP/mspring-theme | 2.1.3 | MIT | 原样打包 release `mspring-theme.zip`，不改代码；由 LiteLoader 兼容层加载 |
 | `ll-telegram_theme` | 主题 | Telegram Theme（LiteLoader 完整版） | https://github.com/festoney8/LiteLoaderQQNT-Telegram-Theme | 4.5.3 | MIT | 原样打包 release zip，不改代码；由 LiteLoader 兼容层加载 |
 | `ll-liuli-dsh-theme` | 主题 | 琉璃 Liuli（LiteLoader 版） | https://github.com/LilycleHeart/qqnt-liuli-theme (`liteloader` 分支) | 1.3.5 | MIT（README 徽标，仓库无 LICENSE 文件） | 原样打包分支源码，不改代码；manifest 的 `type` 是 extension，商城按主题展示 |
-| `ll-anti_recall` | 插件 | 防撤回 | https://github.com/xh321/LiteLoaderQQNT-Anti-Recall | 0.3.0 | MIT | 浅克隆 master 原样打包，不改代码；由 LiteLoader 兼容层加载 |
+| `ll-anti_recall` | 插件 | 防撤回 | https://github.com/xh321/LiteLoaderQQNT-Anti-Recall | 0.3.0 | MIT | release `qq-anti-recall.zip` 原样打包（含上游自带的 `node_modules`，`level-party` 才能加载），不改代码 |
 | `ll-background_plugin` | 插件 | 背景插件 | https://github.com/xh321/LiteLoaderQQNT-Background-Plugin | 0.2.24 | MIT | 浅克隆 master 原样打包，不改代码；由 LiteLoader 兼容层加载 |
 | `ll-quick_restart` | 插件 | 快速重启 | https://github.com/MPGFTeam/LiteLoaderQQNT-QuickRestart | 1.0.0 | EPL-2.0 | 浅克隆 main 原样打包，不改代码；由 LiteLoader 兼容层加载 |
+| `ll-directly_jump` | 插件 | 使用自定义浏览器打开链接并跳过拦截页 | https://github.com/xh321/LiteLoaderQQNT-Directly-Jump | 0.1.3 | MIT | master 原样打包，不改代码 |
+| `ll-qr_code` | 插件 | 二维码解析 | https://github.com/xh321/LiteLoaderQQNT-QR-Decode | 1.3.12 | MIT | master 原样打包，不改代码 |
+| `ll-media_local_view` | 插件 | 本地查看图片和视频 | https://github.com/xh321/LiteLoaderQQNT-Media-Local-View | 0.1.15 | MIT | master 原样打包，不改代码 |
+| `ll-forward-search` | 插件 | 合并转发搜索 | https://github.com/fushengzhenjun/LiteLoaderQQNT-Plugin-ForwardSearch | 1.0.14 | MIT | main 的 manifest/LICENSE/src/assets 原样打包，不改代码 |
+| `ll-echo_message` | 插件 | Echo Message | https://github.com/WJZ-P/LiteLoaderQQNT-Echo-Message | 2.0.1 | EPL-2.0 | main 原样打包，不改代码 |
+| `ll-change_summary` | 插件 | 修改图片概要 | https://github.com/WJZ-P/LiteLoaderQQNT-Change-Summary | 3.0.0 | EPL-2.0 | main 原样打包，不改代码 |
 
 ## 为什么 GitHub 上一堆 QQNT 主题/插件没有全部进来
 

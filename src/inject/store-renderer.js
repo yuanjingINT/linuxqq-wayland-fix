@@ -89,20 +89,39 @@
         console.error(`[qq-store][plugin:${id}]`, error);
     };
 
-    // ---------- 协议 ----------
-    function apiUrl(path) {
-        return 'qqstore://' + path + (token ? '?t=' + encodeURIComponent(token) : '');
-    }
-    async function request(path) {
-        const res = await fetch(apiUrl(path), { cache: 'no-store' });
-        let body = null;
-        try { body = await res.json(); } catch (e) { /* 响应不是 JSON */ }
-        if (!res.ok || !body || body.ok !== true) {
-            const err = new Error((body && body.error) || `${res.status} ${res.statusText || ''}`.trim());
-            err.body = body;
-            throw err;
+    // ---------- 与主进程的 RPC（executeJavaScript 轮询） ----------
+    // 不用 qqstore:// fetch：QQ 的 app:// 页面会拦掉自定义 scheme 的跨源 fetch（Failed to fetch），
+    // 主进程根本收不到请求。这里改成和仓库里链接卡片/图片预览一样的轮询通道。
+    const pendingRpc = new Map();
+    let rpcSeq = 0;
+    window.__qqStorePoll = function () {
+        const out = [];
+        for (const [id, req] of pendingRpc) {
+            if (!req.sent) { req.sent = true; out.push({ id, path: req.path }); }
         }
-        return body;
+        return out;
+    };
+    window.__qqStoreReply = function (id, body) {
+        const req = pendingRpc.get(id);
+        if (!req) return;
+        pendingRpc.delete(id);
+        clearTimeout(req.timer);
+        if (!body || body.ok !== true) {
+            const err = new Error((body && body.error) || '商城请求失败');
+            err.body = body;
+            req.reject(err);
+        } else {
+            req.resolve(body);
+        }
+    };
+    function request(path) {
+        return new Promise((resolve, reject) => {
+            const id = ++rpcSeq;
+            const timer = setTimeout(() => {
+                if (pendingRpc.delete(id)) reject(new Error('商城请求超时'));
+            }, 20000);
+            pendingRpc.set(id, { id, path, sent: false, resolve, reject, timer });
+        });
     }
 
     // ---------- 状态 ----------

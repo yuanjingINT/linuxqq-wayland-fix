@@ -140,6 +140,23 @@ test('store.cjs：带正确 token 的协议请求可读写', async () => {
     assert.equal(cleared.activeTheme, '');
 });
 
+test('store.cjs：渲染层 RPC 轮询通道可用（不依赖自定义协议 fetch）', async () => {
+    const queue = [];
+    const replies = [];
+    const origExec = fakeWc.executeJavaScript;
+    fakeWc.executeJavaScript = async code => {
+        if (code.includes('window.__qqStorePoll')) return queue.splice(0);
+        if (code.includes('window.__qqStoreReply')) { replies.push(code); return; }
+        return origExec(code);
+    };
+    queue.push({ id: 42, path: 'list' });
+    await storeMod.pollRendererRequests();
+    assert.equal(replies.length, 1);
+    assert.match(replies[0], /__qqStoreReply\(42,/);
+    assert.match(replies[0], /"packages"/);
+    fakeWc.executeJavaScript = origExec;
+});
+
 test.after(() => {
     Module._load = origLoad;
     fs.rmSync(root, { recursive: true, force: true });

@@ -378,11 +378,67 @@ async function handleAction(op, type, id) {
     throw new Error('未处理的操作');
 }
 
+// 渲染层与主进程之间的统一入口：RPC 轮询和 qqstore:// 协议都走这里。
+async function dispatchStorePath(fullPath) {
+    try {
+        const pathClean = String(fullPath || '').replace(/^\/+|\/+$/g, '');
+        if (pathClean === 'list') return { ok: true, ...snapshotWithExtras() };
+        if (pathClean === 'refresh') {
+            await store.refreshIndex();
+            await broadcastAll();
+            return { ok: true, ...snapshotWithExtras() };
+        }
+        if (pathClean.startsWith('action/')) {
+            const parts = pathClean.slice(7).split('/');
+            const [op, type, rawId] = parts;
+            const id = rawId === undefined ? '' : decodeURIComponent(rawId).toLowerCase();
+            debugLog('action', op, type, id);
+            const result = await handleAction(op, type, id);
+            await broadcastAll();
+            return { ok: true, result, ...snapshotWithExtras() };
+        }
+        return { ok: false, error: 'bad request' };
+    } catch (error) {
+        const message = String(error && error.message || error).slice(0, 800);
+        log('请求失败:', message);
+        try { await broadcastAll(); } catch { /* ignore */ }
+        return { ok: false, error: message, ...snapshotWithExtras() };
+    }
+}
+
+// 渲染层的 RPC 队列：页面把要请求的路径放进 __qqStorePoll 的返回数组，
+// 主进程轮询取走、处理后用 __qqStoreReply 回填。用 executeJavaScript 轮询是仓库里已经
+// 验证过的通道（链接卡片、图片预览都这么干），不依赖自定义 scheme 的 fetch/CSP 规则。
+let pollBusy = false;
+async function pollRendererRequests() {
+    if (pollBusy) return;
+    pollBusy = true;
+    try {
+        const { webContents } = require('electron');
+        for (const wc of webContents.getAllWebContents()) {
+            try {
+                if (wc.isDestroyed() || !wc.getURL().startsWith(PAGE)) continue;
+                const pending = await wc.executeJavaScript('window.__qqStorePoll ? window.__qqStorePoll() : []');
+                if (!Array.isArray(pending) || !pending.length) continue;
+                for (const item of pending) {
+                    if (!item || typeof item.path !== 'string') continue;
+                    const body = await dispatchStorePath(item.path);
+                    const js = `window.__qqStoreReply && window.__qqStoreReply(${JSON.stringify(item.id)}, ${JSON.stringify(body).replace(/</g, '\\u003c')})`;
+                    await wc.executeJavaScript(js).catch(error => debugLog('回填 RPC 响应失败:', error && error.message || error));
+                }
+            } catch (error) { debugLog('轮询渲染层请求失败:', error && error.message || error); }
+        }
+    } finally {
+        pollBusy = false;
+    }
+}
+
 function registerProtocol() {
     try {
         protocol.handle('qqstore', async request => {
             try {
                 const url = new URL(request.url);
+                debugLog('协议请求', url.hostname + url.pathname);
                 if (!isTrustedRequest(request, url)) {
                     log('拒绝来源不可信的请求:', url.hostname + url.pathname);
                     return jsonResponse({ ok: false, error: 'forbidden origin' }, 403);
@@ -390,19 +446,11 @@ function registerProtocol() {
                 if (request.method === 'OPTIONS') return jsonResponse({ ok: true }, 204);
                 if (request.method !== 'GET') return jsonResponse({ ok: false, error: 'method not allowed' }, 405);
                 const host = url.hostname;
-                if (host === 'list') return jsonResponse({ ok: true, ...snapshotWithExtras() });
-                if (host === 'refresh') {
-                    await store.refreshIndex();
-                    return jsonResponse({ ok: true, ...snapshotWithExtras() });
-                }
+                if (host === 'list') return jsonResponse(await dispatchStorePath('list'));
+                if (host === 'refresh') return jsonResponse(await dispatchStorePath('refresh'));
                 if (host === 'action') {
-                    const parts = url.pathname.replace(/^\/+|\/+$/g, '').split('/');
-                    const [op, type, rawId] = parts;
-                    const id = rawId === undefined ? '' : decodeURIComponent(rawId).toLowerCase();
-                    debugLog('action', op, type, id);
-                    const result = await handleAction(op, type, id);
-                    await broadcastAll();
-                    return jsonResponse({ ok: true, result, ...snapshotWithExtras() });
+                    const path = url.pathname.replace(/^\/+|\/+$/g, '');
+                    return jsonResponse(await dispatchStorePath('action/' + path));
                 }
                 return jsonResponse({ ok: false, error: 'bad request' }, 400);
             } catch (error) {
@@ -429,15 +477,23 @@ function install() {
     try { rendererSource = fs.readFileSync(path.join(__dirname, 'store-renderer.js'), 'utf8'); }
     catch (error) { log('读取渲染层脚本失败，商城停用:', error && error.message || error); return; }
 
+    let schemeOk = false;
     try {
         protocol.registerSchemesAsPrivileged([{
             scheme: 'qqstore',
-            privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
+            privileges: {
+                standard: true, secure: true, supportFetchAPI: true,
+                corsEnabled: true, bypassCSP: true, stream: true,
+            },
         }]);
-    } catch (error) { debugLog('注册 scheme 失败:', error && error.message || error); }
+        schemeOk = true;
+    } catch (error) { log('注册 scheme 失败:', error && error.message || error); }
 
     app.whenReady().then(() => {
         registerProtocol();
+        // 渲染层 RPC 轮询（主通道；不依赖自定义协议 fetch）。
+        const pollTimer = setInterval(() => { pollRendererRequests().catch(() => {}); }, 250);
+        if (pollTimer && typeof pollTimer.unref === 'function') pollTimer.unref();
         // 启动时加载启用的主进程插件；每个插件都隔离异常，不能挡住 QQ 启动。
         loadEnabledPlugins().catch(error => log('加载插件失败:', error && error.message || error));
         if (!flagOn('QQ_STORE_INDEX_OFFLINE')) {
@@ -465,7 +521,8 @@ function install() {
         wc.on('destroyed', () => appliedRendererPlugins.delete(wc.id));
     });
 
-    log(`商城已加载：数据目录 ${dataDir}，宿主版本 ${hostVersion}，索引 ${indexUrl}`);
+    const readyNow = typeof app.isReady === 'function' ? app.isReady() : false;
+    log(`商城已加载：数据目录 ${dataDir}，宿主版本 ${hostVersion}，索引 ${indexUrl}，scheme=${schemeOk ? 'ok' : 'fail'}，appReady=${readyNow}`);
 }
 
-module.exports = { install, store, handleAction, loadMainPlugin, unloadMainPlugin, snapshotWithExtras };
+module.exports = { install, store, handleAction, dispatchStorePath, pollRendererRequests, loadMainPlugin, unloadMainPlugin, snapshotWithExtras };

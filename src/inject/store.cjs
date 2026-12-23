@@ -547,7 +547,7 @@ function install() {
         wc.on('console-message', (...args) => {
             const ev = args[0];
             const msg = (typeof args[2] === 'string' ? args[2] : (ev && ev.message) || '');
-            if (msg && (msg.includes(TAG) || msg.includes('[qq-store]'))) console.log(msg.slice(0, 2000));
+            if (msg && (msg.includes(TAG) || msg.includes('[qq-store]') || msg.includes('[qqll]') || msg.includes('[LiteLoader]'))) console.log(msg.slice(0, 2000));
         });
         wc.on('dom-ready', () => {
             try {

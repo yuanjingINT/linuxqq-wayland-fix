@@ -143,7 +143,14 @@ function registerLocalProtocol(proto) {
                 const rawPath = decodeURIComponent(url.pathname);
                 let file;
                 if (url.hostname === 'root') file = path.join(LiteLoader.path.root, rawPath);
-                else if (url.hostname === 'profile') file = path.join(LiteLoader.path.profile, rawPath);
+                else if (url.hostname === 'profile') {
+                    // LiteLoader 的插件原来放在 profile/plugins/<slug>/；商城把它们装在 store/{themes,plugins}/ll-<slug>/，
+                    // 这里把 profile/plugins/<slug>/... 映射回真正的插件目录（琉璃主题的 CSS/JS 都这么读）。
+                    const m = /^\/plugins\/([^/]+)\/(.*)$/.exec(rawPath);
+                    const inst = m && LiteLoader.plugins && LiteLoader.plugins[m[1]];
+                    if (m && inst && inst.path && inst.path.plugin) file = path.join(inst.path.plugin, m[2]);
+                    else file = path.join(LiteLoader.path.profile, rawPath);
+                }
                 else if (!url.hostname) file = path.normalize(rawPath);
                 else file = path.normalize('/' + url.hostname + rawPath);
                 if (request.method === 'HEAD') {
